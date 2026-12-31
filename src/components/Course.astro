@@ -1,0 +1,157 @@
+---
+import { I } from '../lib/icons.mjs'
+const { page, site } = Astro.props
+const { cover, sections, last } = page
+const book = sections.flatMap((s) => s.lessons)
+const done = book.filter((l) => l.done)
+const filters = [
+  ['all', 'All', book.length],
+  ['done', 'Completed', done.length],
+]
+if (site.notes) filters.push(['noted', 'With notes', done.filter((l) => l.hasNote).length])
+---
+
+<div class="cover">
+  <div class:list={['jacket', { 'red-ink': !cover }]}>
+    <h1 class="sr">{site.title}</h1>
+    {
+      cover ? (
+        <img src={cover.src} alt={cover.alt} />
+      ) : (
+        <div role="img" aria-label="MankeeBrain. Reclaim the machine — Thinking is not optional!" />
+      )
+    }
+  </div>
+  {
+    page.about && (
+      <details class="about">
+        <summary>
+          About the course <Fragment set:html={I.ChevronDown} />
+        </summary>
+        <div class="text" set:html={page.about} />
+      </details>
+    )
+  }
+  <div class="blurb">
+    <div class="topline">
+      <span class="kicker"><Fragment set:html={I.NotebookPen} />My progress</span><span class="percent"
+        >{Math.round((100 * done.length) / (book.length || 1))}%</span
+      >
+    </div>
+    <div class="digits"><strong>{done.length} of {book.length}</strong> lessons complete</div>
+    <div class="segments" aria-hidden="true">
+      {
+        book.length <= 40 ? (
+          book.map((x) => <i class:list={[{ lit: x.done }]} />)
+        ) : (
+          <progress value={done.length} max={book.length} />
+        )
+      }
+    </div>
+    {
+      last && (
+        <a class="latest" href={last.slug}>
+          <>
+            <div>
+              <>
+                <small>Last completed</small>
+                <strong>
+                  {last.num} &nbsp;{last.title}
+                </strong>
+              </>
+            </div>
+            <span class="disc">
+              <Fragment set:html={I.ArrowRight} />
+            </span>
+          </>
+        </a>
+      )
+    }
+  </div>
+</div>
+<div class="listh" id="contents">
+  <h2>Contents</h2>
+  {
+    book.length > 0 && (
+      <div class="filters" role="group" aria-label="Show lessons">
+        {filters.map(([id, label, count], i) => (
+          <button aria-pressed={i === 0 ? 'true' : 'false'} data-filter={id}>
+            {label} <span>{count}</span>
+          </button>
+        ))}
+      </div>
+    )
+  }
+</div>
+{!book.length && <p>No lessons have been published yet.</p>}
+<p id="no-matches" role="status" hidden></p>
+{
+  sections.map((section) => (
+    <details id={section.anchor} class="chapter" open>
+      <summary>
+        <>
+          <span class="sectnum">{section.number}</span>
+          <span>{section.title}</span>
+          <small class="count">
+            {section.lessons.filter((l) => l.done).length} of {section.lessons.length} complete
+          </small>
+          <Fragment set:html={I.ChevronDown} />
+        </>
+      </summary>
+      <ul>
+        {section.lessons.map((x) => (
+          <li data-done={x.done ? 'yes' : 'no'} data-note={x.hasNote ? 'yes' : 'no'}>
+            {x.done ? (
+              <div class="doneRow row">
+                <a class="titlelink" href={x.slug}>
+                  <span class="rowNum">{x.num}</span>
+                  <span class:list={['kindicon', x.kind]}>
+                    <Fragment set:html={I[x.ico]} />
+                  </span>
+                  <strong>{x.title}</strong>
+                </a>
+                {x.hasNote ? (
+                  <a
+                    class="hasnote"
+                    href={x.slug + '#my-note'}
+                    aria-label={'Read my note on ' + x.title}
+                    title="Read my note"
+                  >
+                    <Fragment set:html={I.StickyNote} />
+                  </a>
+                ) : (
+                  <span />
+                )}
+                <small class="kindName">{x.type}</small>
+                <span class="led" aria-label="Completed">
+                  <Fragment set:html={I.Check} />
+                </span>
+                <Fragment set:html={I.ChevronRight} />
+              </div>
+            ) : (
+              <details class="pending" id={'pending-' + x.id}>
+                <summary class="row">
+                  <span class="titlelink">
+                    <span class="rowNum">{x.num}</span>
+                    <span class:list={['kindicon', x.kind]}>
+                      <Fragment set:html={I[x.ico]} />
+                    </span>
+                    <strong>{x.title}</strong>
+                  </span>
+                  <span />
+                  <small class="kindName">{x.type}</small>
+                  <span class="led" aria-label="Not completed" />
+                  <Fragment set:html={I.ChevronDown} />
+                </summary>
+                <div class="waiting">
+                  <strong>Not completed yet</strong>
+                  <span>This lesson will appear here once it’s complete.</span>
+                </div>
+              </details>
+            )}
+          </li>
+        ))}
+      </ul>
+    </details>
+  ))
+}

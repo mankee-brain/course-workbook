@@ -1,0 +1,31 @@
+---
+import { I } from '../lib/icons.mjs'
+const { p, sidebar = false } = Astro.props
+---
+
+<aside id="my-note" class:list={['notepaper', 'shortnote', { 'full-note': !sidebar }]}>
+  <h2>
+    <button
+      class="read-card"
+      data-open-note=""
+      aria-label="Open my note"
+      aria-haspopup="dialog"
+      aria-controls="notebook"
+      ><Fragment set:html={I.NotebookPen} />{sidebar ? 'My note' : 'Your notes'}<Fragment
+        set:html={I.Maximize2}
+      /></button
+    >
+  </h2>
+  {
+    p.note.long ? (
+      <div class="note-excerpt">
+        <p>{p.note.outline[0]?.title ?? p.note.preview}</p>
+        <span>
+          Read full note <Fragment set:html={I.ArrowRight} />
+        </span>
+      </div>
+    ) : (
+      <div set:html={p.note.html} />
+    )
+  }
+</aside>

@@ -1,0 +1,83 @@
+---
+import { I } from '../lib/icons.mjs'
+const { questions } = Astro.props
+const count = questions.length
+const checked = questions.filter((q) => q.checked)
+const score = checked.filter((q) => q.correct).length
+const label = (q) => (!q.checked ? 'Not checked' : q.correct ? 'Correct' : 'Incorrect')
+---
+
+<div class="reader quizgrid">
+  <aside class="scorecard">
+    <div class="scoreline">
+      {
+        checked.length === count ? (
+          <>
+            <>
+              <span>
+                <strong>{score}</strong> of {count} correct
+              </span>
+              <span class="scorepct">{Math.round((100 * score) / count)}%</span>
+            </>
+          </>
+        ) : (
+          <span>
+            {checked.length} of {count} checked
+          </span>
+        )
+      }
+    </div>
+    <nav class="qindex" aria-label="Jump to question">
+      {
+        questions.map((q) => (
+          <a
+            href={'#question-' + q.index}
+            title={label(q)}
+            aria-label={'Question ' + q.index + ', ' + label(q)}
+            class:list={[{ miss: q.checked && !q.correct, unchecked: !q.checked }]}
+          >
+            {q.index}
+          </a>
+        ))
+      }
+    </nav>
+  </aside>
+  <div class="questions">
+    {
+      questions.map((q) => (
+        <section class="question" id={'question-' + q.index} aria-label={'Question ' + q.index}>
+          <div class="questionhead">
+            <strong>Question {q.index}</strong>
+            {q.many && <small>Multiple selection</small>}
+            <span class={!q.checked ? 'unchecked' : q.correct ? 'right' : 'miss'}>
+              {q.checked && <Fragment set:html={q.correct ? I.Check : I.X} />}
+              {label(q)}
+            </span>
+          </div>
+          <div class="text ask" set:html={q.html} />
+          <ul class="options">
+            {q.options.map((choice) => {
+              const pick = choice.picked,
+                right = q.checked && choice.right
+              return (
+                <li class:list={[{ pick, right, wrong: q.checked && pick && !right }]}>
+                  <span class:list={['radio', { multi: q.many }]}>
+                    {pick && <Fragment set:html={q.many ? I.Check : '<i></i>'} />}
+                  </span>
+                  <div class="option" set:html={choice.html} />
+                  {(pick || right) && (
+                    <span class="choicebadge">
+                      {pick ? 'My answer' : 'Correct answer'}
+                      {pick && right && <span class="sr">, correct</span>}
+                      {q.checked && <Fragment set:html={right ? I.Check : I.X} />}
+                    </span>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</div>

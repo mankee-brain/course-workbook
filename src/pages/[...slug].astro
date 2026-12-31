@@ -1,0 +1,105 @@
+---
+import { readFileSync } from 'node:fs'
+import { I } from '../lib/icons.mjs'
+import Course from '../components/Course.astro'
+import Lesson from '../components/Lesson.astro'
+import Notebook from '../components/Notebook.astro'
+
+export function getStaticPaths() {
+  const { site, pages } = JSON.parse(readFileSync(process.env.WORKBOOK_INPUT, 'utf8'))
+  return pages.map((page) => ({
+    params: { slug: page.kind === 'home' ? undefined : page.slug.slice(0, -5) },
+    props: { site, page },
+  }))
+}
+
+const { page, site } = Astro.props
+const home = page.kind === 'home'
+const workbook = site.owner ? site.owner + '’s workbook' : 'My workbook'
+---
+
+<!doctype html>
+<html lang="en" data-mode="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>{home ? site.title : page.title + ' · ' + site.title} — {workbook}</title>
+    <link rel="icon" href="assets/mankee.png" />
+    <script is:inline src="assets/theme.js"></script>
+    <link rel="stylesheet" href="assets/workbook.css" />
+  </head>
+  <body class={page.kind} id="top">
+    <a class="skip" href="#content">Skip to content</a>
+    <header class="mast">
+      <div class="wrap bar">
+        <a class="identity" href="index.html" aria-label={'MankeeBrain, ' + site.title + ' home'}>
+          <img src="assets/mankee.png" alt="" width="34" height="34" />
+          <span>MankeeBrain</span><i></i><span class="byline">{site.title}</span>
+          {
+            !home && (
+              <span class="pin-title">
+                {page.num} · {page.title}
+              </span>
+            )
+          }
+        </a>
+        <div class="tools">
+          {
+            site.repo && (
+              <a
+                class="source"
+                href={site.repo}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={workbook + ' on GitHub (opens in a new tab)'}
+                title={workbook + ' on GitHub'}
+              >
+                <>
+                  <Fragment set:html={I.Github} />
+                  <span>{workbook}</span>
+                  <Fragment set:html={I.ArrowUpRight} />
+                </>
+              </a>
+            )
+          }
+          <button class="theme icon" aria-label="Switch theme" title="Switch theme"
+            ><Fragment set:html={I.Moon + I.Sun} /></button
+          >
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="content">
+      {home ? <Course page={page} site={site} /> : <Lesson p={page} />}
+    </main>
+    <footer class="wrap sitefoot">
+      <a href="index.html"><img src="assets/mankee.png" width="23" height="23" alt="" />{workbook}</a>
+      {
+        site.author && (
+          <>
+            <>
+              <span>·</span>
+              <a class="credit" href={site.author.url} target="_blank" rel="noopener noreferrer">
+                Course by @{site.author.owner} <Fragment set:html={I.ArrowUpRight} />
+              </a>
+            </>
+          </>
+        )
+      }
+      <a class="up" href="#top">Back to top<Fragment set:html={I.ArrowUp} /></a>
+    </footer>
+    {page.note && <Notebook p={page} />}
+    <dialog id="enlarge" aria-label="Enlarged diagram">
+      <div class="zoomtop">
+        <span>Diagram</span><button class="icon" aria-label="Close diagram"
+          ><Fragment set:html={I.X} /></button
+        >
+      </div><div class="bigart"></div>
+    </dialog>
+    {!home && <script is:inline src="assets/navigation.js" />}
+    <script is:inline src="assets/workbook.js"></script>
+  </body>
+</html>

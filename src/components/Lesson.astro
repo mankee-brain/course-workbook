@@ -1,0 +1,105 @@
+---
+import { I } from '../lib/icons.mjs'
+import Quiz from './Quiz.astro'
+import NoteCard from './NoteCard.astro'
+
+const { p } = Astro.props
+const quiz = p.kind === 'quiz',
+  typing = p.kind === 'typing',
+  prog = p.kind === 'programming'
+const headings = p.outline
+---
+
+<div class="lesson-head">
+  <nav class="lesson-nav" aria-label="Lesson navigation">
+    <a class="chapter-link" href={'index.html#' + p.chapter.anchor}
+      ><Fragment set:html={I.ArrowLeft} />{p.chapter.title}</a
+    >
+    <details class="contents">
+      <summary><Fragment set:html={I.List} />Lessons<Fragment set:html={I.ChevronDown} /></summary>
+      <div class="menu" data-current={p.slug}>
+        <a class="back" href="index.html#contents">All lessons<Fragment set:html={I.ArrowRight} /></a>
+      </div>
+    </details>
+  </nav>
+  <div class="opening">
+    <div class="meta">
+      <h1 class="kicker numbered-title">
+        <Fragment set:html={I[p.ico]} /><span>{p.num} · {p.title}</span>
+      </h1>
+      <span class="sep"></span>
+      <span class="complete"><Fragment set:html={I.Check} />Completed</span>
+    </div>
+    {(quiz || typing) && p.html && <div class="intro text" set:html={p.html} />}
+  </div>
+</div>
+{
+  prog ? (
+    <div class="exercise-page">
+      <section class="exercise" aria-labelledby="prompt-heading">
+        <h2 class="heading" id="prompt-heading">
+          The exercise
+        </h2>
+        <div class="task text" set:html={p.html} />
+      </section>
+      <section class="solution" aria-labelledby="answer-heading">
+        <h2 class="heading" id="answer-heading">
+          Your answer
+        </h2>
+        {p.file ? <div set:html={p.file} /> : <p>No answer file was saved with this lesson.</p>}
+      </section>
+    </div>
+  ) : typing ? (
+    <div class="practice">
+      {p.snippets.map((snippet, i) => (
+        <section>
+          <div class="typebar">
+            <h2 class="heading">What I typed{p.snippets.length > 1 && ' · ' + (i + 1)}</h2>
+            <div class="target">
+              <Fragment set:html={I.Target} />
+              <span>
+                Target <b>{snippet.target} characters per minute</b>
+              </span>
+            </div>
+          </div>
+          <div set:html={snippet.file} />
+        </section>
+      ))}
+    </div>
+  ) : quiz ? (
+    <Quiz questions={p.questions} />
+  ) : (
+    <div class="reader">
+      {(p.note || headings.length > 0) && (
+        <div class="margin">
+          {p.note && <NoteCard p={p} sidebar />}
+          {headings.length > 0 && (
+            <>
+              <nav class="chaptermap" aria-label="In this lesson">
+                <div class="maphead">In this lesson</div>
+                {headings.map((o) => (
+                  <a href={'#' + o.slug}>{o.title}</a>
+                ))}
+              </nav>
+              <details class="shortmap">
+                <summary>
+                  In this lesson
+                  <Fragment set:html={I.ChevronDown} />
+                </summary>
+                {headings.map((o) => (
+                  <a href={'#' + o.slug}>{o.title}</a>
+                ))}
+              </details>
+            </>
+          )}
+        </div>
+      )}
+      <article class="text lesson" set:html={p.html} />
+    </div>
+  )
+}
+{(prog || quiz || typing) && p.note && <NoteCard p={p} />}
+<nav class="siblings" aria-label="Adjacent lessons">
+  <a href="index.html#contents"><Fragment set:html={I.ArrowLeft} /><span>Contents</span></a>
+  <a href="index.html#contents"><span>All lessons</span><Fragment set:html={I.ArrowRight} /></a>
+</nav>

@@ -1,0 +1,88 @@
+---
+import { I } from '../lib/icons.mjs'
+const { p } = Astro.props
+const headings = p.note.outline
+const compare = p.kind === 'programming' && p.note.long && !!p.file
+---
+
+<dialog id="notebook" class:list={[{ compare }]} aria-labelledby="booklabel">
+  <div class="paperhead">
+    <div class="booktop">
+      <div>
+        <div class="bookcourse">{p.num} · {p.title}</div>
+        <h2 id="booklabel"><Fragment set:html={I.NotebookPen} />My note</h2>
+      </div>
+      <button class="icon close-book" aria-label="Close notes"><Fragment set:html={I.X} /></button>
+    </div>
+    {
+      compare && (
+        <div class="flip" role="group" aria-label="View">
+          <>
+            <button aria-controls="full-text" aria-pressed="true" data-view="notes">
+              <Fragment set:html={I.NotebookPen} />
+              Notes
+            </button>
+            <button aria-controls="full-answer" aria-pressed="false" data-view="answer">
+              <Fragment set:html={I.CodeXml} />
+              Your answer
+            </button>
+          </>
+        </div>
+      )
+    }
+    {
+      headings.length > 1 && (
+        <label class="paperjump">
+          <>
+            <Fragment set:html={I.List} />
+            <select aria-label="Jump to note section">
+              {headings.map((entry, i) => (
+                <option value={i}>
+                  {i + 1}. {entry.title}
+                </option>
+              ))}
+            </select>
+            <Fragment set:html={I.ChevronDown} />
+          </>
+        </label>
+      )
+    }
+  </div>
+  <div
+    id="full-text"
+    class="pages text"
+    tabindex="0"
+    role="region"
+    aria-label="Note text"
+    set:html={p.note.html}
+  />
+  {
+    compare && (
+      <aside id="full-answer" tabindex="0" aria-label="Your answer">
+        <h2>
+          <Fragment set:html={I.CodeXml} />
+          Your answer
+        </h2>
+        <div class="solution" set:html={p.file} />
+      </aside>
+    )
+  }
+  <div class="paperfoot">
+    <button class="return"><Fragment set:html={I.ArrowLeft} />Back to lesson</button>
+    {
+      headings.length > 1 && (
+        <div>
+          <>
+            <button class="earlier" aria-label="Previous section" title="Previous section">
+              <Fragment set:html={I.ArrowUp} />
+            </button>
+            <span class="which">1 of {headings.length}</span>
+            <button class="later" aria-label="Next section" title="Next section">
+              <Fragment set:html={I.ArrowDown} />
+            </button>
+          </>
+        </div>
+      )
+    }
+  </div>
+</dialog>
