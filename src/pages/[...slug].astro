@@ -89,6 +89,15 @@ const workbook = site.owner ? site.owner + '’s workbook' : 'My workbook'
           </>
         )
       }
+      <span>·</span>
+      <a
+        class="credit"
+        href="https://github.com/lifeBalance/mankee-brain"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Made with MankeeBrain <Fragment set:html={I.ArrowUpRight} />
+      </a>
       <a class="up" href="#top">Back to top<Fragment set:html={I.ArrowUp} /></a>
     </footer>
     {page.note && <Notebook p={page} />}
