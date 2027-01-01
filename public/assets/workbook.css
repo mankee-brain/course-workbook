@@ -2061,6 +2061,10 @@ code:not(pre code) {
   overflow-wrap: anywhere;
   padding-left: 2.4rem;
 }
+/* A blank line has nothing in it to give it height, so it is given a character of none. */
+.codefile.lines pre .line:empty:after {
+  content: '\200b';
+}
 .codefile.lines pre .line:before {
   position: absolute;
   left: 0;
