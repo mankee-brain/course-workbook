@@ -48,3 +48,13 @@ On a warm build, the generator renders only pages whose inputs changed. It assem
 ## Development
 
 `npm test` runs the course reader, Markdown, quiz and incremental build tests against temporary fixtures. `npm run format` formats the source. Generated pages, the cache and student data stay out of version control.
+
+## Release
+
+The app builds every student's website with the commit the `v1` tag points at. Commits on `main` reach nobody until they are released. A release is a new version tag plus moving `v1` to it. Replace `v1.0.1` with the next version:
+
+```sh
+git tag v1.0.1 && git tag -f v1 && git push origin v1.0.1 && git push -f origin v1
+```
+
+Students get the release the next time they publish. No app release is needed.
