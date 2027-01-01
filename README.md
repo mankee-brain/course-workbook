@@ -22,9 +22,9 @@ The result is a static website in `dist/`. All URLs for pages, assets and downlo
 
 ## Connect the app
 
-The app and the student's workflow own publishing. Keep the workflow manual, check that the student repository is public before building and deploying, and get explicit consent before including notes. The generator runs offline after installation and cannot check repository visibility.
+The app and the student's workflow own publishing. Keep the workflow manual and get explicit consent before including notes. The website is public even when the student repository is private. Whether GitHub publishes from a private repository depends on the owner's plan, so the app lets GitHub decide. The generator runs offline after installation and cannot check repository visibility.
 
-1. Check out the student backup and a pinned revision of this generator in separate directories.
+1. Check out the student backup and this generator at its `v1` tag in separate directories.
 2. Run `npm ci` in the generator directory. Use the generator's `package-lock.json` for npm caching.
 3. Restore the generator's `.workbook-cache/` from the last trusted build of the same workbook and notes setting.
 4. Run `npm run build` in the generator directory with the environment above. For example, with sibling directories named `generator` and `student`, set `COURSE_DIR=../student`.
